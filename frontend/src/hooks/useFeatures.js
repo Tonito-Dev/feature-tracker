@@ -1,8 +1,8 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { api } from '../utils/api';
 
 export function useFeatures(statusFilter) {
-  const [features, setFeatures] = useState([]);
+  const [allFeatures, setAllFeatures] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -10,14 +10,19 @@ export function useFeatures(statusFilter) {
     try {
       setLoading(true);
       setError(null);
-      const data = await api.getAll(statusFilter);
-      setFeatures(data.data);
+      const data = await api.getAll();
+      setAllFeatures(data.data);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
-  }, [statusFilter]);
+  }, []);
+
+  const features = useMemo(() => {
+    if (!statusFilter) return allFeatures;
+    return allFeatures.filter(f => f.status === statusFilter);
+  }, [allFeatures, statusFilter]);
 
   useEffect(() => {
     fetchFeatures();
@@ -37,16 +42,17 @@ export function useFeatures(statusFilter) {
 
   const updateStatus = async (id, status) => {
     const data = await api.updateStatus(id, status);
-    setFeatures(prev => prev.map(f => f.id === id ? data.data : f));
+    setAllFeatures(prev => prev.map(f => f.id === id ? data.data : f));
     return data;
   };
 
   const deleteFeature = async (id) => {
     await api.delete(id);
-    setFeatures(prev => prev.filter(f => f.id !== id));
+    setAllFeatures(prev => prev.filter(f => f.id !== id));
   };
 
   return {
+    allFeatures,
     features,
     loading,
     error,

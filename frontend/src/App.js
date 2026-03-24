@@ -13,7 +13,7 @@ export default function App() {
   const [toast, setToast] = useState(null);
 
   const statusFilter = activeFilter === 'All' ? '' : activeFilter;
-  const { features, loading, error, createFeature, updateFeature, updateStatus, deleteFeature } = useFeatures(statusFilter);
+  const { allFeatures, features, loading, error, createFeature, updateFeature, updateStatus, deleteFeature } = useFeatures(statusFilter);
 
   const showToast = (message, type = 'success') => {
     setToast({ message, type });
@@ -51,10 +51,10 @@ export default function App() {
   };
 
   const counts = {
-    All: features.length,
-    Open: features.filter(f => f.status === 'Open').length,
-    'In Progress': features.filter(f => f.status === 'In Progress').length,
-    Completed: features.filter(f => f.status === 'Completed').length,
+    All: allFeatures.length,
+    Open: allFeatures.filter(f => f.status === 'Open').length,
+    'In Progress': allFeatures.filter(f => f.status === 'In Progress').length,
+    Completed: allFeatures.filter(f => f.status === 'Completed').length,
   };
 
   return (
